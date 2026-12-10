@@ -11,6 +11,7 @@ import me.timbas.stacksizetweaks.network.PickUpAmountPayload;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.resources.Identifier;
@@ -65,8 +66,10 @@ public class KeyHandler {
 
         if (!(screen instanceof AbstractContainerScreenAccessor accessor)) return;
 
-        Slot slot = accessor.getTheHoveredSlot();
-        if (slot == null) return;
+        SlotWidget hoveredSlotWidget = accessor.callGetHoveredSlot();
+        if (hoveredSlotWidget == null) return;
+
+        Slot slot = hoveredSlotWidget.slot();
 
 
         int slotIndex = menu.slots.indexOf(slot);
