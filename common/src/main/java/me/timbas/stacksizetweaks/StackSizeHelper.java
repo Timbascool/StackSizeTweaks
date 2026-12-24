@@ -1,23 +1,35 @@
 package me.timbas.stacksizetweaks;
 
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.Container;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.*;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.*;
 
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 
 public class StackSizeHelper {
 
-    public static Map<String, Integer> overridesMap = new HashMap<>();
-    public static Map<String, Integer> containerOverridesMap = new HashMap<>();
+    public static Map<String, Integer> overridesMap = new LinkedHashMap<>();
+    public static Map<TagKey<Item>, Integer> tagOverridesMap = new LinkedHashMap<>();
+
+    public static Map<String, Integer> containerOverridesMap = new LinkedHashMap<>();
+    public static Map<TagKey<Block>, Integer> blockTagOverridesMap = new LinkedHashMap<>();
+    public static Map<TagKey<EntityType<?>>, Integer> entityTagOverridesMap = new LinkedHashMap<>();
 
     public static int getMaxStackSize(Item item, DataComponentMap components) {
         // Exceptions
@@ -40,9 +52,13 @@ public class StackSizeHelper {
         Item remainderItem = useRemainder == null ? null : useRemainder.convertInto().item().value();
 
         Integer maxStackSize = components.get(DataComponents.MAX_STACK_SIZE);
+        Integer tagLimit = getItemTagOverride(item);
 
         if (overridesMap.containsKey(id.toString())) {
             newStackSize = overridesMap.get(id.toString());
+        }
+        else if (tagLimit != null) {
+            newStackSize = tagLimit;
         }
         // Handle manual overrides
         else if (item == Items.REDSTONE || item == Items.STRING || item == Items.RESIN_CLUMP) {
@@ -119,7 +135,6 @@ public class StackSizeHelper {
     }
 
 
-    // Kinda unnecessary
     public static Map<String, Integer> mapFromOverrides(List<String> overrides) {
 
         Map<String, Integer> map = new HashMap<>();
@@ -131,10 +146,20 @@ public class StackSizeHelper {
 
             String[] parts = entry.split("=", 2);
             if (parts.length < 2) {
-                StackSizeTweaks.LOGGER.warn("StackSizeTweaks override entry is longer than 2: {}", entry);
+                StackSizeTweaks.LOGGER.warn("Invalid StackSizeTweaks override entry: {}", entry);
+                continue;
             }
 
-            String id = parts[0];
+            String key = parts[0].trim();
+            boolean isTag = key.startsWith("#");
+
+            Identifier parsed = Identifier.tryParse(isTag ? key.substring(1) : key);
+            if (parsed == null) {
+                StackSizeTweaks.LOGGER.warn("Invalid ide in StackSizeTweaks override entry: {}", entry);
+                continue;
+            }
+
+            String id = (isTag ? "#" : "") + parsed;
 
             try {
                 int value = Integer.parseInt(parts[1].trim());
@@ -148,22 +173,78 @@ public class StackSizeHelper {
         return map;
     }
 
-    public static int getContainerMaxStackSize(Container container) {
-        if (StackSizeTweaks.CONFIG == null) {
-            return StackSizeTweaks.ABSOLUTE_MAX_STACK_SIZE;
+    public static <T> Map<TagKey<T>, Integer> tagsFromOverrides(Map<String, Integer> overrides, ResourceKey<Registry<T>> registry) {
+        Map<TagKey<T>, Integer> tags = new HashMap<>();
+
+        for (var entry : overrides.entrySet()) {
+            String key = entry.getKey().trim();
+            Integer limit = entry.getValue();
+
+            if (!key.startsWith("#")) continue;
+
+            Identifier id = Identifier.tryParse(key.substring(1));
+
+            if (id == null) {
+                StackSizeTweaks.LOGGER.warn("Invalid tag in item/container overrides {}", key);
+                continue;
+            }
+
+            tags.put(TagKey.create(registry, id), limit);
         }
+        return tags;
+    }
 
-        if (container instanceof BlockEntity blockEntity)
-        {
-            Identifier id = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(blockEntity.getType());
+    private static Integer getItemTagOverride(Item item) {
+        Holder<Item> holder = BuiltInRegistries.ITEM.wrapAsHolder(item);
 
-            if (id != null && containerOverridesMap.containsKey(id.toString())) {
-                int limit = containerOverridesMap.get(id.toString());
-
-                if (limit > 0) return Math.clamp(limit, 1, StackSizeTweaks.ABSOLUTE_MAX_STACK_SIZE);
+        for (Map.Entry<TagKey<Item>, Integer> entry : tagOverridesMap.entrySet()) {
+            if (holder.is(entry.getKey())) {
+                return entry.getValue();
             }
         }
+        return null;
+    }
 
-        return StackSizeTweaks.ABSOLUTE_MAX_STACK_SIZE;
+    public static int getContainerMaxStackSize(Container container) {
+        Integer limit = null;
+
+        if (container instanceof BlockEntity blockEntity) {
+            limit = findBlockContainerMaxStackSize(blockEntity, blockTagOverridesMap);
+        }
+
+        if (container instanceof Entity entity) {
+            limit = findEntityContainerMaxStackSize(entity, entityTagOverridesMap);
+        }
+
+        if (limit == null || limit <= 0)
+            return StackSizeTweaks.ABSOLUTE_MAX_STACK_SIZE;
+
+        return Math.min(limit, StackSizeTweaks.ABSOLUTE_MAX_STACK_SIZE);
+    }
+
+    private static Integer findBlockContainerMaxStackSize(BlockEntity block, Map<TagKey<Block>, Integer> tags) {
+        Identifier id = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(block.getType());
+        if (id != null) {
+            Integer limit = containerOverridesMap.get(id.toString());
+            if (limit != null) return limit;
+        }
+        for (var entry : tags.entrySet()) {
+            if (block.getBlockState().is(entry.getKey()))
+                return entry.getValue();
+        }
+        return null;
+    }
+
+    private static Integer findEntityContainerMaxStackSize(Entity entity, Map<TagKey<EntityType<?>>, Integer> tags) {
+        Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
+        if (id != null) {
+            Integer limit = containerOverridesMap.get(id.toString());
+            if (limit != null) return limit;
+        }
+        for (var entry : tags.entrySet()) {
+            if (entity.is(entry.getKey()))
+                return entry.getValue();
+        }
+        return null;
     }
 }

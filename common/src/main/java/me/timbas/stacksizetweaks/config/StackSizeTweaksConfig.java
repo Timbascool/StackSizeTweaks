@@ -14,6 +14,15 @@ import java.util.List;
 
 public class StackSizeTweaksConfig {
 
+    public static final List<String> DEFAULT_OVERRIDES = List.of(
+            "minecraft:example_item=64",
+            "minecraft:cake=8"
+    );
+
+    public static final List<String> DEFAULT_CONTAINER_OVERRIDES = List.of(
+            "minecraft:example_container=64",
+            "minecraft:hopper=64"
+    );
 
     public static final ConfigClassHandler<StackSizeTweaksConfig> HANDLER =
             ConfigClassHandler.createBuilder(StackSizeTweaksConfig.class)
@@ -74,16 +83,10 @@ public class StackSizeTweaksConfig {
     public int nonStackableStackLimit = 1;
 
     @SerialEntry
-    public List<String> overrides = new ArrayList<>(List.of(
-            "minecraft:example_item=64",
-            "minecraft:cake=8"
-    ));
+    public List<String> overrides = new ArrayList<>(DEFAULT_OVERRIDES);
 
     @SerialEntry
-    public List<String> containerOverrides = new ArrayList<>(List.of(
-            "minecraft:example_container=64",
-            "minecraft:hopper=64"
-    ));
+    public List<String> containerOverrides = new ArrayList<>(DEFAULT_CONTAINER_OVERRIDES);
 
     @SerialEntry
     public int pickUpAmount = 64;

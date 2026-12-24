@@ -9,8 +9,6 @@ import me.timbas.stacksizetweaks.StackSizeTweaks;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-import java.util.List;
-
 import static me.timbas.stacksizetweaks.config.StackSizeTweaksConfig.HANDLER;
 
 public class StackSizeTweaksConfigScreen {
@@ -165,8 +163,8 @@ public class StackSizeTweaksConfigScreen {
                                         "config.stacksizetweaks.vehicle_stack_limit",
                                         "config.stacksizetweaks.vehicle_stack_limit.description",
                                         16,
-                                        () -> config.playableStackLimit,
-                                        value -> config.playableStackLimit = value
+                                        () -> config.vehicleStackLimit,
+                                        value -> config.vehicleStackLimit = value
                                 ))
 
                                 .option(stackSizeOption(
@@ -210,9 +208,9 @@ public class StackSizeTweaksConfigScreen {
                                 ))
 
                                 .binding(
-                                        List.of(),
-                                        () -> HANDLER.instance().overrides,
-                                        value -> HANDLER.instance().overrides = value
+                                        StackSizeTweaksConfig.DEFAULT_OVERRIDES,
+                                        () -> config.overrides,
+                                        value -> config.overrides = value
                                 )
                                 .controller(StringControllerBuilder::create)
                                 .initial("")
@@ -227,54 +225,13 @@ public class StackSizeTweaksConfigScreen {
                                 ))
 
                                 .binding(
-                                        List.of(),
-                                        () -> HANDLER.instance().containerOverrides,
-                                        value -> HANDLER.instance().containerOverrides = value
+                                        StackSizeTweaksConfig.DEFAULT_CONTAINER_OVERRIDES,
+                                        () -> config.containerOverrides,
+                                        value -> config.containerOverrides = value
                                 )
                                 .controller(StringControllerBuilder::create)
                                 .initial("")
-                                .build())
-
-
-                        .group(OptionGroup.createBuilder()
-                                .name(Component.translatable("config.stacksizetweaks.logic"))
-
-                                .option(boolOption(
-                                        "config.stacksizetweaks.vanilla_comparator_amounts",
-                                            "config.stacksizetweaks.vanilla_comparator_amounts.description",
-                                        false,
-                                        () -> config.vanillaComparatorAmounts,
-                                        value -> config.vanillaComparatorAmounts = value
-
-                                ))
-                                .build())
-
-
-                        .group(OptionGroup.createBuilder()
-                                .name(Component.translatable("config.stacksizetweaks.font_formatting"))
-
-                                .option(boolOption(
-                                        "config.stacksizetweaks.amount_tooltip",
-                                        "config.stacksizetweaks.amount_tooltip.description",
-                                        true,
-                                        () -> config.amountTooltip,
-                                        value -> config.amountTooltip = value
-                                ))
-
-                                .option(Option.<FontOption>createBuilder()
-                                        .name(Component.translatable("config.stacksizetweaks.font_option"))
-                                        .description(OptionDescription.of(Component.translatable("config.stacksizetweaks.font_option.description")))
-                                        .binding(FontOption.Small, () -> config.customFont, value -> config.customFont = value)
-                                        .controller(opt -> EnumControllerBuilder.create(opt).enumClass(FontOption.class))
-                                        .build())
-
-                                .option(boolOption(
-                                        "config.stacksizetweaks.shorten_item_amounts",
-                                        "config.stacksizetweaks.shorten_item_amounts.description",
-                                        true,
-                                        () -> config.shortenItemAmounts,
-                                        value -> config.shortenItemAmounts = value
-                                ))
+                                .flag(OptionFlag.GAME_RESTART)
                                 .build())
                         .build())
 

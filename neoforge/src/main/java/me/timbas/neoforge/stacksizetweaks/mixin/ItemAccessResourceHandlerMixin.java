@@ -10,11 +10,13 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(ItemAccessItemHandler.class)
 public class ItemAccessResourceHandlerMixin {
     @ModifyReturnValue(
-            method = "getCapacity*",
+            method = "getCapacity(ILnet/neoforged/neoforge/transfer/item/ItemResource;)I",
             at = @At("RETURN")
     )
-    private int increaseMaxStackSize(int original, ItemResource resource) {
-        return resource.isEmpty() ? StackSizeTweaks.ABSOLUTE_MAX_STACK_SIZE : Math.min(resource.getMaxStackSize(), StackSizeTweaks.ABSOLUTE_MAX_STACK_SIZE);
+    private int increaseMaxStackSize(int original, int index, ItemResource resource) {
+        return resource.isEmpty()
+                ? StackSizeTweaks.ABSOLUTE_MAX_STACK_SIZE
+                : Math.min(resource.getMaxStackSize(), StackSizeTweaks.ABSOLUTE_MAX_STACK_SIZE);
     }
 }
 

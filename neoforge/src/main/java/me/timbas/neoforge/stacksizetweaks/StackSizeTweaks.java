@@ -9,12 +9,14 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModLoadingContext;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.DefaultDataComponentsBoundEvent;
 import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
@@ -34,21 +36,23 @@ public final class StackSizeTweaks {
                     () -> (client, parent) -> StackSizeTweaksConfigScreen.createScreen(parent)
             );
 
-            NeoForge.EVENT_BUS.addListener(this::addCountTooltip);
+            NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, this::addCountTooltip);
         }
 
-        modBus.addListener(this::changeAllStackSizes);
+        NeoForge.EVENT_BUS.addListener(this::changeAllStackSizes);
     }
 
-    public void changeAllStackSizes(ModifyDefaultComponentsEvent event) {
+    public void changeAllStackSizes(DefaultDataComponentsBoundEvent event) {
+        if (!event.shouldUpdateStaticData()) return;
+
         for (Item item : BuiltInRegistries.ITEM) {
-            event.modify(item, (builder, provider, currentItem) -> {
-                DataComponentMap current = builder.build();
-                builder.set(
-                        DataComponents.MAX_STACK_SIZE,
-                        StackSizeHelper.getMaxStackSize(currentItem, current)
-                );
-            });
+            DataComponentMap currentComponents = item.components();
+            DataComponentMap modifiedComponents = DataComponentMap.builder()
+                    .addAll(currentComponents)
+                            .set(DataComponents.MAX_STACK_SIZE, StackSizeHelper.getMaxStackSize(item, currentComponents))
+                                    .build();
+
+            item.builtInRegistryHolder().bindComponents(modifiedComponents);
         }
     }
 
