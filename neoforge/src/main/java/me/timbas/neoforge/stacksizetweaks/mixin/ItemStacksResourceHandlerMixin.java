@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(ItemStacksResourceHandler.class)
 public class ItemStacksResourceHandlerMixin {
     @ModifyReturnValue(
-            method = "getCapacity*",
+            method = "getCapacity(ILnet/neoforged/neoforge/transfer/item/ItemResource;)I",
             at = @At("RETURN")
     )
     private int increaseMaxStackSize(int original, int index, ItemResource resource) {

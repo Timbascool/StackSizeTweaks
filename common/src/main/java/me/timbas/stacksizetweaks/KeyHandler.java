@@ -10,6 +10,7 @@ import me.timbas.stacksizetweaks.network.PayLoadHandler;
 import me.timbas.stacksizetweaks.network.PickUpAmountPayload;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -57,6 +58,7 @@ public class KeyHandler {
 
     public static void handleInput(Minecraft minecraft, Screen screen, boolean pressedPickUpAmount, boolean pressedPickUpPercentage) {
         if (!pressedPickUpAmount && !pressedPickUpPercentage) return;
+        if (screen.getFocused() instanceof EditBox box && box.canConsumeInput()) return;
 
         Player player = minecraft.player;
 
