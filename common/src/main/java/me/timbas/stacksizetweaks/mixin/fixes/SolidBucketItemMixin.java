@@ -21,7 +21,7 @@ public class SolidBucketItemMixin {
     private void fixStackedPowderSnow(Player player, InteractionHand interactionHand, ItemStack itemStack, Operation<Void> original) {
         ItemStack stack = player.getItemInHand(interactionHand);
 
-        if (stack.getCount() > 1 && !player.hasInfiniteMaterials()) {
+        if (!stack.isEmpty() && !player.hasInfiniteMaterials()) {
             ItemStack emptyBucket = new ItemStack(Items.BUCKET);
 
             if (!player.getInventory().add(emptyBucket)) {

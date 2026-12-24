@@ -19,4 +19,3 @@ public class ItemAccessResourceHandlerMixin {
                 : Math.min(resource.getMaxStackSize(), StackSizeTweaks.ABSOLUTE_MAX_STACK_SIZE);
     }
 }
-

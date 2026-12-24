@@ -50,15 +50,15 @@
   "config.stacksizetweaks.non_stackable_stack_limit.description": "Maximum stack size for all items that don't stack normally and don't have durability. Will likely cause issues for some items.",
 
   "config.stacksizetweaks.overrides": "Overrides",
-  "config.stacksizetweaks.overrides.description": "Change stack sizes for specific items.\nFormat: minecraft:example_item=64",
+  "config.stacksizetweaks.overrides.description": "Change stack sizes for specific items (tags work).\nFormat: minecraft:example_item=64, #minecraft:example_tag=64",
 
   "config.stacksizetweaks.container_overrides": "Container Overrides",
-  "config.stacksizetweaks.container_overrides.description": "Change stack sizes for specific containers.\nFormat: minecraft:example_container=64",
+  "config.stacksizetweaks.container_overrides.description": "Change stack sizes for specific containers (tags work).\nFormat: minecraft:example_container=64, #minecraft:example_tag=64",
 
   "config.stacksizetweaks.logic": "Logic",
 
   "config.stacksizetweaks.vanilla_comparator_amounts": "Vanilla Comparator Amounts",
-  "config.stacksizetweaks.vanilla_comparator_amounts.description": "Use the vanilla stack size of items for comparator comparing.\n\n(If using Lithium add mixin.block.hopper=false to config/lithium.properties!)",
+  "config.stacksizetweaks.vanilla_comparator_amounts.description": "Use the vanilla stack size of items for comparator comparing.",
 
   "config.stacksizetweaks.font_formatting": "Font and Formatting",
 
@@ -80,10 +80,10 @@
   "config.stacksizetweaks.controls": "Controls",
 
   "config.stacksizetweaks.pick_up_amount": "Pick up amount",
-  "config.stacksizetweaks.pick_up_amount.description": "Changes the amount picked up for the specific pick up key \n (Doesn't work in creative mode atm)",
+  "config.stacksizetweaks.pick_up_amount.description": "Changes the amount picked up for the specific pick up key.",
 
   "config.stacksizetweaks.pick_up_percentage": "Pick up percentage",
-  "config.stacksizetweaks.pick_up_percentage.description": "Changes the percentage picked up for the percentage pick up key \n (Doesn't work in creative mode atm)",
+  "config.stacksizetweaks.pick_up_percentage.description": "Changes the percentage picked up for the percentage pick up key.",
 
 
   "key.category.stacksizetweaks.main": "Stack Size Tweaks",

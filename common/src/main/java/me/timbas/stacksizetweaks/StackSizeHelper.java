@@ -137,7 +137,7 @@ public class StackSizeHelper {
 
     public static Map<String, Integer> mapFromOverrides(List<String> overrides) {
 
-        Map<String, Integer> map = new HashMap<>();
+        Map<String, Integer> map = new LinkedHashMap<>();
         if (overrides == null) return map;
 
         for (String entry : overrides) {
@@ -174,7 +174,7 @@ public class StackSizeHelper {
     }
 
     public static <T> Map<TagKey<T>, Integer> tagsFromOverrides(Map<String, Integer> overrides, ResourceKey<Registry<T>> registry) {
-        Map<TagKey<T>, Integer> tags = new HashMap<>();
+        Map<TagKey<T>, Integer> tags = new LinkedHashMap<>();
 
         for (var entry : overrides.entrySet()) {
             String key = entry.getKey().trim();

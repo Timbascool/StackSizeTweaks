@@ -36,10 +36,10 @@ public final class StackSizeTweaks {
                     () -> (client, parent) -> StackSizeTweaksConfigScreen.createScreen(parent)
             );
 
-            NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, this::addCountTooltip);
+            NeoForge.EVENT_BUS.addListener(this::addCountTooltip);
         }
 
-        NeoForge.EVENT_BUS.addListener(this::changeAllStackSizes);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST ,this::changeAllStackSizes);
     }
 
     public void changeAllStackSizes(DefaultDataComponentsBoundEvent event) {

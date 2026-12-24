@@ -43,8 +43,9 @@ public abstract class HopperBlockEntityMixin {
                     target = "Lnet/minecraft/world/item/ItemStack;getMaxStackSize()I"
             )
     )
-    private static int modifyTryMoveInSpace(ItemStack itemStack, Operation<Integer> original, @Local(argsOnly = true, ordinal = 1) Container container) {
-        return container.getMaxStackSize(itemStack);
+    private static int modifyTryMoveInSpace(ItemStack itemStack, Operation<Integer> original,
+                                            @Local(argsOnly = true, ordinal = 1) Container container, @Local(argsOnly = true) int slot) {
+        return Math.max(container.getMaxStackSize(itemStack), container.getItem(slot).getCount());
     }
 
     @WrapOperation(

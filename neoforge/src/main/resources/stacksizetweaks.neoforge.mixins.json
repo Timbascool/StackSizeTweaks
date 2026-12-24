@@ -6,8 +6,11 @@
   "client": [
   ],
   "mixins": [
+    "BundleItemHandlerMixin",
     "ItemAccessResourceHandlerMixin",
-    "ItemStackResourceHandlerMixin"
+    "ItemStackResourceHandlerMixin",
+    "ItemStacksResourceHandlerMixin",
+    "LivingEntityEquipmentWrapperMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -16,11 +16,13 @@ public class StackSizeTweaksConfig {
 
     public static final List<String> DEFAULT_OVERRIDES = List.of(
             "minecraft:example_item=64",
+            "#minecraft:example_tag=64",
             "minecraft:cake=8"
     );
 
     public static final List<String> DEFAULT_CONTAINER_OVERRIDES = List.of(
             "minecraft:example_container=64",
+            "#minecraft:example_tag=64",
             "minecraft:hopper=64"
     );
 

@@ -15,6 +15,9 @@ public class PayLoadHandler {
     {
         AbstractContainerMenu menu = player.containerMenu;
 
+        if (player.isSpectator() || !menu.stillValid(player)) return;
+        if (slotIndex < 0 || slotIndex >= menu.slots.size()) return;
+
         if (containerId != menu.containerId) return;
         if (amount <= 0 || amount > StackSizeTweaks.ABSOLUTE_MAX_STACK_SIZE) return;
 
@@ -78,6 +81,8 @@ public class PayLoadHandler {
     {
         AbstractContainerMenu menu = player.containerMenu;
 
+        if (slotIndex < 0 || slotIndex >= menu.slots.size()) return;
+
         if (containerId != menu.containerId) return;
         if (amount <= 0 || amount > StackSizeTweaks.ABSOLUTE_MAX_STACK_SIZE) return;
 
@@ -131,5 +136,7 @@ public class PayLoadHandler {
                 slot.onTake(player, itemStack);
             });
         }
+        
+        player.inventoryMenu.broadcastChanges();
     }
 }
