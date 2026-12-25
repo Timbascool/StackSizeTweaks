@@ -23,7 +23,8 @@ public class StackSizeTweaksConfig {
     public static final List<String> DEFAULT_CONTAINER_OVERRIDES = List.of(
             "minecraft:example_container=64",
             "#minecraft:example_tag=64",
-            "minecraft:hopper=64"
+            "minecraft:hopper=64",
+            "minecraft:hopper_minecart=64"
     );
 
     public static final ConfigClassHandler<StackSizeTweaksConfig> HANDLER =

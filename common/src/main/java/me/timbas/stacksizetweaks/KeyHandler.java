@@ -11,6 +11,8 @@ import me.timbas.stacksizetweaks.network.PickUpAmountPayload;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.events.ContainerEventHandler;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -51,25 +53,26 @@ public class KeyHandler {
                 return EventResult.pass();
             }
 
-            handleInput(minecraft, screen, pressedPickUpAmount, pressedPickUpPercentage);
-            return EventResult.interruptFalse();
+            return handleInput(minecraft, screen, pressedPickUpAmount, pressedPickUpPercentage)
+                    ? EventResult.interruptFalse()
+                    : EventResult.pass();
         });
     }
 
-    public static void handleInput(Minecraft minecraft, Screen screen, boolean pressedPickUpAmount, boolean pressedPickUpPercentage) {
-        if (!pressedPickUpAmount && !pressedPickUpPercentage) return;
-        if (screen.getFocused() instanceof EditBox box && box.canConsumeInput()) return;
+    public static boolean handleInput(Minecraft minecraft, Screen screen, boolean pressedPickUpAmount, boolean pressedPickUpPercentage) {
+        if (!pressedPickUpAmount && !pressedPickUpPercentage) return false;
+        if (isTyping(screen)) return false;
 
         Player player = minecraft.player;
 
-        if (player == null) return;
+        if (player == null) return false;
 
         AbstractContainerMenu menu = player.containerMenu;
 
-        if (!(screen instanceof AbstractContainerScreenAccessor accessor)) return;
+        if (!(screen instanceof AbstractContainerScreenAccessor accessor)) return false;
 
         SlotWidget hoveredSlotWidget = accessor.callGetHoveredSlot();
-        if (hoveredSlotWidget == null) return;
+        if (hoveredSlotWidget == null) return false;
 
         Slot slot = hoveredSlotWidget.slot();
 
@@ -92,7 +95,7 @@ public class KeyHandler {
 
         if (emptySlot) {
 
-            if (carried.isEmpty()) return;
+            if (carried.isEmpty()) return false;
 
             amount = Math.min(amount, carried.getCount());
             amount = Math.min(amount, carried.getMaxStackSize());
@@ -102,19 +105,28 @@ public class KeyHandler {
 
             amount = Math.min(amount, slot.getMaxStackSize(placed));
         } else {
-            if (!slot.mayPickup(player)) return;
-            if (!ItemStack.isSameItemSameComponents(clicked, carried) && !carried.isEmpty()) return;
+            if (!slot.mayPickup(player)) return false;
+            if (!ItemStack.isSameItemSameComponents(clicked, carried) && !carried.isEmpty()) return false;
 
             int freeAmount = carried.isEmpty() ? clicked.getMaxStackSize() : carried.getMaxStackSize() - carried.getCount();
             amount = Math.min(amount, freeAmount);
         }
 
-        if (amount <= 0) return;
+        if (amount <= 0) return false;
 
         if (screen instanceof CreativeModeInventoryScreen) {
             PayLoadHandler.handlePickUpClient(player, slotIndex, amount, menu.containerId);
         } else if (NetworkManager.canServerReceive(PickUpAmountPayload.TYPE)) {
             NetworkManager.sendToServer(new PickUpAmountPayload(slotIndex, amount, menu.containerId));
         }
+        return true;
+    }
+
+    private static boolean isTyping(Screen screen) {
+        GuiEventListener focused = screen.getFocused();
+        while (focused instanceof ContainerEventHandler container && container.getFocused() != null) {
+            focused = container.getFocused();
+        }
+        return focused instanceof EditBox box && box.canConsumeInput();
     }
 }

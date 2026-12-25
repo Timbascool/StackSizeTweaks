@@ -64,43 +64,24 @@ public abstract class GuiGraphicsExtractorMixin {
     @Unique
     private static String stacksizetweaks$formatCount(int count, boolean shortened) {
 
-        if (count < 1_000) {
-            return Integer.toString(count);
+        if (count < 1_000) return Integer.toString(count);
+
+        int limit = shortened ? 100 : 1_000;
+        int last = 2;
+
+        for (int i = 0; ; i++) {
+            long unit = new long[]{1_000, 1_000_000, 1_000_000_000}[i];
+            String suffix = new String[]{"K", "M", "B"}[i];
+
+            long tenths = (count * 10L + unit / 2) / unit;
+            if (tenths < 100) {
+                return tenths % 10 == 0
+                        ? tenths / 10 + suffix
+                        : tenths / 10 + "." + tenths % 10 + suffix;
+            }
+
+            long whole = (count + unit / 2) / unit;
+            if (whole < limit || i == last) return whole + suffix;
         }
-
-
-        float newCount = count;
-        String suffix;
-
-        float multiplier = shortened ? 1 : 10;
-
-        if (count < 100_000 * multiplier) {
-            suffix = "K";
-            newCount /= 1000;
-        } else if (count < 100_000_000 * multiplier) {
-            suffix = "M";
-            newCount /= 1_000_000;
-        } else {
-            suffix = "B";
-            newCount /= 1_000_000_000;
-        }
-
-        // 3.3K, 33K, 0,3M When shortened
-        // 3.3K, 33K, 333K When not shortened
-        // Round to 1 decimal
-        double rounded = Math.round(newCount * 10.0) / 10.0;
-
-        // Always have 2 or 3 figures
-        if (rounded >= 10.0) {
-            return Math.round(rounded) + suffix;
-        }
-
-        // If exact value don't show decimal
-        if (rounded == (int) rounded) {
-            return ((int) rounded) + suffix;
-        }
-
-        // Show 1 decimal
-        return String.format("%.1f%s", rounded, suffix);
     }
 }

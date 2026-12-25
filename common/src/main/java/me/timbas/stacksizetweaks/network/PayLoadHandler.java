@@ -1,6 +1,7 @@
 package me.timbas.stacksizetweaks.network;
 
 import me.timbas.stacksizetweaks.StackSizeTweaks;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -91,6 +92,17 @@ public class PayLoadHandler {
 
         ItemStack carried = menu.getCarried();
         ItemStack clicked = slot.getItem();
+
+        if (menu instanceof CreativeModeInventoryScreen.ItemPickerMenu && player.isCreative()) {
+            if (clicked.isEmpty() || !slot.mayPickup(player)) return;
+
+            if (carried.isEmpty()) {
+                menu.setCarried(clicked.copyWithCount(Math.min(amount, clicked.getMaxStackSize())));
+            } else if (ItemStack.isSameItemSameComponents(clicked, carried)) {
+                carried.grow(Math.min(amount, carried.getMaxStackSize() - carried.getCount()));
+            }
+            return;
+        }
 
         // If empty slot, leave desired amount, else pick up desired amount
         boolean emptySlot = clicked.isEmpty();
